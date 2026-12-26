@@ -1,24 +1,21 @@
-from collections import deque
+from ring import RingBuffer
 
 class Broker:
-    def __init__(self):
-        self.queue = deque()
+    def __init__(self, capacity):
+        self.queue = RingBuffer(capacity)
 
     def publish(self, message):
-        self.queue.append(message)
+        return self.queue.publish(message)   # True or False
 
     def consume(self):
-        if not self.queue:
-            return None
-        return self.queue.popleft()
+        return self.queue.consume()
 
     def size(self):
-        return len(self.queue)
+        return self.queue.size()
 
-broker = Broker()
-broker.publish("order 1")
-broker.publish("order 2")
-print(broker.size())
-
+broker = Broker(2)
+print(broker.publish("order 1"))
+print(broker.publish("order 2"))
+print(broker.publish("order 3"))
 print(broker.consume())
 print(broker.size())

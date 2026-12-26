@@ -16,17 +16,12 @@ class RingBuffer:
 
     def consume(self):
         if self.count == 0:
-            return None
+            return None                  # empty
         message = self.slots[self.head]
-        self.slots[self.head] = None
+        self.slots[self.head] = None     # free the box
         self.head = (self.head + 1) % self.capacity
         self.count -= 1
         return message
 
-ring = RingBuffer(3)
-print(ring.publish("A"))
-print(ring.publish("B"))
-print(ring.publish("C"))
-print(ring.publish("D"))
-print(ring.consume())
-print(ring.publish("D"))
+    def size(self):
+        return self.count
