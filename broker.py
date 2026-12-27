@@ -21,7 +21,3 @@ class Broker:
     def size(self):
         return self.queue.size()
 
-broker = Broker(5)
-print(broker.publish_batch(["a", "b", "c"]))
-print(broker.publish_batch(["d", "e", "f", "g"]))
-print(broker.size())
