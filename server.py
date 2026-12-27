@@ -6,7 +6,7 @@ from broker import Broker
 
 class BrokerService(broker_pb2_grpc.BrokerServicer):
     def __init__(self, capacity):
-        self.broker = Broker(capacity)
+        self.broker = Broker(capacity, log_path="broker.log")
 
     def Publish(self, request, context):
         ok = self.broker.publish(request.payload)
@@ -27,9 +27,9 @@ def serve():
     # is not safe for several threads yet
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=1))
     broker_pb2_grpc.add_BrokerServicer_to_server(BrokerService(1_000_000), server)
-    server.add_insecure_port("localhost:127.0.0.1")
+    server.add_insecure_port("127.0.0.1:50051")
     server.start()
-    print("Broker running on localhost:127.0.0.1 (Ctrl+C to stop)")
+    print("Broker running on 127.0.0.1:50051 (Ctrl+C to stop)")
     server.wait_for_termination()
 
 if __name__ == "__main__":

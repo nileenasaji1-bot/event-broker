@@ -2,7 +2,7 @@ import grpc
 import broker_pb2
 import broker_pb2_grpc
 
-channel = grpc.insecure_channel("localhost:50051")
+channel = grpc.insecure_channel("127.0.0.1:50051")
 stub = broker_pb2_grpc.BrokerStub(channel)
 
 print(stub.Publish(broker_pb2.PublishRequest(payload=b"order 1")).accepted)

@@ -3,7 +3,7 @@ import grpc
 import broker_pb2
 import broker_pb2_grpc
 
-channel = grpc.insecure_channel("localhost:127.0.0.1")
+channel = grpc.insecure_channel("127.0.0.1:50051")
 stub = broker_pb2_grpc.BrokerStub(channel)
 
 N = 20_000
