@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package broker;
+
+service Broker {
+  rpc Publish (PublishRequest) returns (PublishReply);
+  rpc PublishBatch (BatchRequest) returns (BatchReply);
+  rpc Consume (ConsumeRequest) returns (ConsumeReply);
+}
+
+message PublishRequest {
+  bytes payload = 1;
+}
+
+message PublishReply {
+  bool accepted = 1;
+}
+
+message BatchRequest {
+  repeated bytes payloads = 1;
+}
+
+message BatchReply {
+  int32 accepted = 1;
+}
+
+message ConsumeRequest {}
+
+message ConsumeReply {
+  bool found = 1;
+  bytes payload = 2;
+}
