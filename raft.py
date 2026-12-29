@@ -13,10 +13,14 @@ class RaftNode:
         self.voted_for = None
         self.leader_id = None
         self.last_heartbeat = time.time()
+        self.last_leader_contact = 0
         self.lock = threading.Lock()
         self.stubs = []
         for port in peer_ports:
-            channel = grpc.insecure_channel(f"127.0.0.1:{port}")
+            channel = grpc.insecure_channel(
+                f"127.0.0.1:{port}",
+                options=[("grpc.initial_reconnect_backoff_ms", 200),
+                         ("grpc.max_reconnect_backoff_ms", 1000)])
             self.stubs.append(broker_pb2_grpc.BrokerStub(channel))
 
     def start(self):
@@ -56,7 +60,7 @@ class RaftNode:
                 reply = stub.RequestVote(request, timeout=0.5)
             except grpc.RpcError as e:
                 print(f"Node {self.node_id}: vote request failed: {e.code()}")
-                continue                    # that node is down
+                continue                           # that node is down
             with self.lock:
                 if reply.term > self.term:         # someone is ahead of me
                     self.term = reply.term
@@ -95,6 +99,9 @@ class RaftNode:
 
     def handle_vote(self, request):
         with self.lock:
+            # a leader is alive, so refuse to vote (stops disruptive restarts)
+            if self.state == "leader" or time.time() - self.last_leader_contact < 1.5:
+                return self.term, False
             if request.term > self.term:
                 self.term = request.term
                 self.state = "follower"
@@ -112,7 +119,8 @@ class RaftNode:
                 self.term = request.term
                 self.state = "follower"
                 self.last_heartbeat = time.time()
+                self.last_leader_contact = time.time()
                 if self.leader_id != request.leader_id:
                     self.leader_id = request.leader_id
                     print(f"Node {self.node_id}: following leader {request.leader_id} (term {self.term})")
-            return self.term 
+            return self.term
