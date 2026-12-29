@@ -54,8 +54,9 @@ class RaftNode:
                 request = broker_pb2.VoteRequest(term=election_term,
                                                  candidate_id=self.node_id)
                 reply = stub.RequestVote(request, timeout=0.5)
-            except grpc.RpcError:
-                continue                           # that node is down
+            except grpc.RpcError as e:
+                print(f"Node {self.node_id}: vote request failed: {e.code()}")
+                continue                    # that node is down
             with self.lock:
                 if reply.term > self.term:         # someone is ahead of me
                     self.term = reply.term
@@ -114,4 +115,4 @@ class RaftNode:
                 if self.leader_id != request.leader_id:
                     self.leader_id = request.leader_id
                     print(f"Node {self.node_id}: following leader {request.leader_id} (term {self.term})")
-            return self.term
+            return self.term 
