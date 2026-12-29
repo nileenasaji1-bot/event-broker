@@ -6,6 +6,8 @@ service Broker {
   rpc Publish (PublishRequest) returns (PublishReply);
   rpc PublishBatch (BatchRequest) returns (BatchReply);
   rpc Consume (ConsumeRequest) returns (ConsumeReply);
+  rpc RequestVote (VoteRequest) returns (VoteReply);
+  rpc Heartbeat (HeartbeatRequest) returns (HeartbeatReply);
 }
 
 message PublishRequest {
@@ -29,4 +31,22 @@ message ConsumeRequest {}
 message ConsumeReply {
   bool found = 1;
   bytes payload = 2;
+}
+message VoteRequest {
+  int32 term = 1;
+  int32 candidate_id = 2;
+}
+
+message VoteReply {
+  int32 term = 1;
+  bool vote_granted = 2;
+}
+
+message HeartbeatRequest {
+  int32 term = 1;
+  int32 leader_id = 2;
+}
+
+message HeartbeatReply {
+  int32 term = 1;
 }
