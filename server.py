@@ -4,10 +4,12 @@ import grpc
 import broker_pb2
 import broker_pb2_grpc
 from broker import Broker
+from raft import RaftNode
 
 class BrokerService(broker_pb2_grpc.BrokerServicer):
-    def __init__(self, capacity, log_path=None):
+    def __init__(self, capacity, raft, log_path=None):
         self.broker = Broker(capacity, log_path=log_path)
+        self.raft = raft
 
     def Publish(self, request, context):
         ok = self.broker.publish(request.payload)
@@ -23,13 +25,25 @@ class BrokerService(broker_pb2_grpc.BrokerServicer):
             return broker_pb2.ConsumeReply(found=False)
         return broker_pb2.ConsumeReply(found=True, payload=message)
 
+    def RequestVote(self, request, context):
+        term, granted = self.raft.handle_vote(request)
+        return broker_pb2.VoteReply(term=term, vote_granted=granted)
+
+    def Heartbeat(self, request, context):
+        term = self.raft.handle_heartbeat(request)
+        return broker_pb2.HeartbeatReply(term=term)
+
 def serve(node_id):
-    port = 50050 + node_id          # node 1 -> 50051, node 2 -> 50052, ...
+    port = 50050 + node_id
+    peer_ports = [50051 + i for i in range(3) if 50051 + i != port]
+    raft = RaftNode(node_id, peer_ports)
+
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=1))
-    service = BrokerService(1_000_000, log_path=f"broker{node_id}.log")
+    service = BrokerService(1_000_000, raft, log_path=f"broker{node_id}.log")
     broker_pb2_grpc.add_BrokerServicer_to_server(service, server)
     server.add_insecure_port(f"127.0.0.1:{port}")
     server.start()
+    raft.start()
     print(f"Node {node_id} running on 127.0.0.1:{port} (Ctrl+C to stop)")
     server.wait_for_termination()
 
