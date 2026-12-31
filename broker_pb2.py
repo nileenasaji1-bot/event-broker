@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0c\x62roker.proto\x12\x06\x62roker\"!\n\x0ePublishRequest\x12\x0f\n\x07payload\x18\x01 \x01(\x0c\" \n\x0cPublishReply\x12\x10\n\x08\x61\x63\x63\x65pted\x18\x01 \x01(\x08\" \n\x0c\x42\x61tchRequest\x12\x10\n\x08payloads\x18\x01 \x03(\x0c\"\x1e\n\nBatchReply\x12\x10\n\x08\x61\x63\x63\x65pted\x18\x01 \x01(\x05\"\x10\n\x0e\x43onsumeRequest\".\n\x0c\x43onsumeReply\x12\r\n\x05\x66ound\x18\x01 \x01(\x08\x12\x0f\n\x07payload\x18\x02 \x01(\x0c\"1\n\x0bVoteRequest\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x14\n\x0c\x63\x61ndidate_id\x18\x02 \x01(\x05\"/\n\tVoteReply\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x14\n\x0cvote_granted\x18\x02 \x01(\x08\"3\n\x10HeartbeatRequest\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x11\n\tleader_id\x18\x02 \x01(\x05\"\x1e\n\x0eHeartbeatReply\x12\x0c\n\x04term\x18\x01 \x01(\x05\x32\xaa\x02\n\x06\x42roker\x12\x37\n\x07Publish\x12\x16.broker.PublishRequest\x1a\x14.broker.PublishReply\x12\x38\n\x0cPublishBatch\x12\x14.broker.BatchRequest\x1a\x12.broker.BatchReply\x12\x37\n\x07\x43onsume\x12\x16.broker.ConsumeRequest\x1a\x14.broker.ConsumeReply\x12\x35\n\x0bRequestVote\x12\x13.broker.VoteRequest\x1a\x11.broker.VoteReply\x12=\n\tHeartbeat\x12\x18.broker.HeartbeatRequest\x1a\x16.broker.HeartbeatReplyb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0c\x62roker.proto\x12\x06\x62roker\"!\n\x0ePublishRequest\x12\x0f\n\x07payload\x18\x01 \x01(\x0c\" \n\x0cPublishReply\x12\x10\n\x08\x61\x63\x63\x65pted\x18\x01 \x01(\x08\" \n\x0c\x42\x61tchRequest\x12\x10\n\x08payloads\x18\x01 \x03(\x0c\"\x1e\n\nBatchReply\x12\x10\n\x08\x61\x63\x63\x65pted\x18\x01 \x01(\x05\"\x10\n\x0e\x43onsumeRequest\".\n\x0c\x43onsumeReply\x12\r\n\x05\x66ound\x18\x01 \x01(\x08\x12\x0f\n\x07payload\x18\x02 \x01(\x0c\"1\n\x0bVoteRequest\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x14\n\x0c\x63\x61ndidate_id\x18\x02 \x01(\x05\"/\n\tVoteReply\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x14\n\x0cvote_granted\x18\x02 \x01(\x08\"3\n\x10HeartbeatRequest\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x11\n\tleader_id\x18\x02 \x01(\x05\"\x1e\n\x0eHeartbeatReply\x12\x0c\n\x04term\x18\x01 \x01(\x05\"B\n\rAppendRequest\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x11\n\tleader_id\x18\x02 \x01(\x05\x12\x10\n\x08payloads\x18\x03 \x03(\x0c\",\n\x0b\x41ppendReply\x12\x0c\n\x04term\x18\x01 \x01(\x05\x12\x0f\n\x07success\x18\x02 \x01(\x08\x32\xe7\x02\n\x06\x42roker\x12\x37\n\x07Publish\x12\x16.broker.PublishRequest\x1a\x14.broker.PublishReply\x12\x38\n\x0cPublishBatch\x12\x14.broker.BatchRequest\x1a\x12.broker.BatchReply\x12\x37\n\x07\x43onsume\x12\x16.broker.ConsumeRequest\x1a\x14.broker.ConsumeReply\x12\x35\n\x0bRequestVote\x12\x13.broker.VoteRequest\x1a\x11.broker.VoteReply\x12=\n\tHeartbeat\x12\x18.broker.HeartbeatRequest\x1a\x16.broker.HeartbeatReply\x12;\n\rAppendEntries\x12\x15.broker.AppendRequest\x1a\x13.broker.AppendReplyb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -51,6 +51,10 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_HEARTBEATREQUEST']._serialized_end=376
   _globals['_HEARTBEATREPLY']._serialized_start=378
   _globals['_HEARTBEATREPLY']._serialized_end=408
-  _globals['_BROKER']._serialized_start=411
-  _globals['_BROKER']._serialized_end=709
+  _globals['_APPENDREQUEST']._serialized_start=410
+  _globals['_APPENDREQUEST']._serialized_end=476
+  _globals['_APPENDREPLY']._serialized_start=478
+  _globals['_APPENDREPLY']._serialized_end=522
+  _globals['_BROKER']._serialized_start=525
+  _globals['_BROKER']._serialized_end=884
 # @@protoc_insertion_point(module_scope)

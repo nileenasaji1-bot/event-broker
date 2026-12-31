@@ -59,6 +59,11 @@ class BrokerStub:
                 request_serializer=broker__pb2.HeartbeatRequest.SerializeToString,
                 response_deserializer=broker__pb2.HeartbeatReply.FromString,
                 _registered_method=True)
+        self.AppendEntries = channel.unary_unary(
+                '/broker.Broker/AppendEntries',
+                request_serializer=broker__pb2.AppendRequest.SerializeToString,
+                response_deserializer=broker__pb2.AppendReply.FromString,
+                _registered_method=True)
 
 
 class BrokerServicer:
@@ -94,6 +99,12 @@ class BrokerServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def AppendEntries(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_BrokerServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -121,6 +132,11 @@ def add_BrokerServicer_to_server(servicer, server):
                     servicer.Heartbeat,
                     request_deserializer=broker__pb2.HeartbeatRequest.FromString,
                     response_serializer=broker__pb2.HeartbeatReply.SerializeToString,
+            ),
+            'AppendEntries': grpc.unary_unary_rpc_method_handler(
+                    servicer.AppendEntries,
+                    request_deserializer=broker__pb2.AppendRequest.FromString,
+                    response_serializer=broker__pb2.AppendReply.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -258,6 +274,33 @@ class Broker:
             '/broker.Broker/Heartbeat',
             broker__pb2.HeartbeatRequest.SerializeToString,
             broker__pb2.HeartbeatReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AppendEntries(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/broker.Broker/AppendEntries',
+            broker__pb2.AppendRequest.SerializeToString,
+            broker__pb2.AppendReply.FromString,
             options,
             channel_credentials,
             insecure,

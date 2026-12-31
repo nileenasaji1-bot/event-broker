@@ -29,6 +29,10 @@ class RaftNode:
     def new_timeout(self):
         return random.uniform(1.5, 3.0)
 
+    def is_leader(self):
+        with self.lock:
+            return self.state == "leader"
+
     def run(self):
         timeout = self.new_timeout()
         while True:
@@ -60,9 +64,9 @@ class RaftNode:
                 reply = stub.RequestVote(request, timeout=0.5)
             except grpc.RpcError as e:
                 print(f"Node {self.node_id}: vote request failed: {e.code()}")
-                continue                           # that node is down
+                continue
             with self.lock:
-                if reply.term > self.term:         # someone is ahead of me
+                if reply.term > self.term:
                     self.term = reply.term
                     self.state = "follower"
                     self.voted_for = None
@@ -88,18 +92,48 @@ class RaftNode:
             except grpc.RpcError:
                 continue
             with self.lock:
-                if reply.term > self.term:         # a newer leader exists
+                if reply.term > self.term:
                     self.term = reply.term
                     self.state = "follower"
                     self.voted_for = None
                     self.last_heartbeat = time.time()
                     print(f"Node {self.node_id}: stepping down")
 
+    # ---- replication (leader side) ----
+
+    def replicate(self, payloads):
+        """Send payloads to the followers. Returns how many followers saved them."""
+        with self.lock:
+            term = self.term
+        acks = 0
+        for stub in self.stubs:
+            try:
+                request = broker_pb2.AppendRequest(term=term,
+                                                   leader_id=self.node_id,
+                                                   payloads=payloads)
+                reply = stub.AppendEntries(request, timeout=1.0)
+            except grpc.RpcError:
+                continue                           # that follower is down
+            if reply.success:
+                acks += 1
+        return acks
+
     # ---- called when OTHER nodes talk to me ----
+
+    def accept_append(self, term, leader_id):
+        """A leader wants me to save messages. Only accept from a current leader."""
+        with self.lock:
+            if term < self.term:
+                return self.term, False            # old leader, refuse
+            self.term = term
+            self.state = "follower"
+            self.leader_id = leader_id
+            self.last_heartbeat = time.time()
+            self.last_leader_contact = time.time()
+            return self.term, True
 
     def handle_vote(self, request):
         with self.lock:
-            # a leader is alive, so refuse to vote (stops disruptive restarts)
             if self.state == "leader" or time.time() - self.last_leader_contact < 1.5:
                 return self.term, False
             if request.term > self.term:

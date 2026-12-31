@@ -11,19 +11,38 @@ class BrokerService(broker_pb2_grpc.BrokerServicer):
         self.broker = Broker(capacity, log_path=log_path)
         self.raft = raft
 
+    def write(self, payloads):
+        """Save on the leader, copy to followers, confirm only if 2 of 3 have it."""
+        if not self.raft.is_leader():
+            return 0                               # only the leader takes messages
+        payloads = list(payloads)
+        count = self.broker.publish_batch(payloads)
+        if count == 0:
+            return 0
+        acks = 1 + self.raft.replicate(payloads[:count])   # 1 = the leader itself
+        if acks >= 2:
+            return count                           # confirmed
+        return 0                                   # not safe, so don't confirm
+
     def Publish(self, request, context):
-        ok = self.broker.publish(request.payload)
-        return broker_pb2.PublishReply(accepted=ok)
+        return broker_pb2.PublishReply(accepted=self.write([request.payload]) == 1)
 
     def PublishBatch(self, request, context):
-        count = self.broker.publish_batch(request.payloads)
-        return broker_pb2.BatchReply(accepted=count)
+        return broker_pb2.BatchReply(accepted=self.write(request.payloads))
 
     def Consume(self, request, context):
+        if not self.raft.is_leader():
+            return broker_pb2.ConsumeReply(found=False)
         message = self.broker.consume()
         if message is None:
             return broker_pb2.ConsumeReply(found=False)
         return broker_pb2.ConsumeReply(found=True, payload=message)
+
+    def AppendEntries(self, request, context):
+        term, ok = self.raft.accept_append(request.term, request.leader_id)
+        if ok:
+            self.broker.publish_batch(list(request.payloads))
+        return broker_pb2.AppendReply(term=term, success=ok)
 
     def RequestVote(self, request, context):
         term, granted = self.raft.handle_vote(request)

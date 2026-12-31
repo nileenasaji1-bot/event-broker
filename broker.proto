@@ -8,6 +8,7 @@ service Broker {
   rpc Consume (ConsumeRequest) returns (ConsumeReply);
   rpc RequestVote (VoteRequest) returns (VoteReply);
   rpc Heartbeat (HeartbeatRequest) returns (HeartbeatReply);
+  rpc AppendEntries (AppendRequest) returns (AppendReply);
 }
 
 message PublishRequest {
@@ -32,6 +33,7 @@ message ConsumeReply {
   bool found = 1;
   bytes payload = 2;
 }
+
 message VoteRequest {
   int32 term = 1;
   int32 candidate_id = 2;
@@ -49,4 +51,15 @@ message HeartbeatRequest {
 
 message HeartbeatReply {
   int32 term = 1;
+}
+
+message AppendRequest {
+  int32 term = 1;
+  int32 leader_id = 2;
+  repeated bytes payloads = 3;
+}
+
+message AppendReply {
+  int32 term = 1;
+  bool success = 2;
 }
