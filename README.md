@@ -82,21 +82,20 @@ python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. broker.proto
 
 ## Benchmarks
 
-Machine: AMD Ryzen 3 5300U (2.6 GHz), 8 GB RAM, SSD, Windows. Everything ran on one laptop (localhost), with 100-byte messages.
+Machine: AMD Ryzen 3 5300U (2.6 GHz), 8 GB RAM, SSD, Windows. Everything ran on one laptop (localhost). Every row uses the same test: 20,000 messages of 100 bytes, sent in batches of 100.
 
-| Setup | Messages/sec | Test size |
-|---|---|---|
-| In-memory queue, no network | ~1,000,000 | 200,000 |
-| gRPC, one message per call | 719 | 20,000 |
-| gRPC, batches of 100 | 66,142 | 20,000 |
-| gRPC, batches of 100, disk log | 8,724 | 200 |
-| 3-node cluster, replicated, batches of 100 | 16,202 (median of 3 runs) | 2,000 |
+| Setup | Messages/sec |
+|---|---|
+| Memory only, no network | 2,328,967 |
+| Log file (flush), no network | 427,835 |
+| Log file with fsync, no network | 73,804 |
+| gRPC, single node, no disk | 66,142 |
+| 3-node cluster, replicated (median of 3 runs) | 20,642 |
 
-- **Batching made gRPC about 92x faster** (719 to 66,142 msg/sec), because each call has a fixed cost.
-- The test sizes differ between rows, so compare them roughly, not exactly.
+- **Replicated batch latency** (batch of 100, 3 nodes): p50 4.7 ms, p99 7.3 ms. The first run after startup was slower (p99 65 ms) because of connection warm-up.
+- **Batching:** sending one message per gRPC call reached 719 messages/sec, and batches of 100 reached 66,142, about 92x faster, because each call has a fixed cost.
 - **Failover time:** about 4-5 seconds from killing the leader to a new leader (3 runs, stopwatch).
-
-These are single-laptop results, with all nodes sharing one CPU and disk. They are not a comparison with Kafka.
+- These are single-laptop results, with all nodes sharing one CPU and disk. They are not a comparison with Kafka.
 
 ## Limitations and what I'd improve
 
@@ -108,6 +107,7 @@ This is a simplified Raft, built for learning.
 - The server handles one request at a time, because the ring buffer is not thread-safe.
 - Election timeouts are slower than production Raft, so the failover can be watched.
 - The cluster has a fixed size of 3 nodes, with no membership changes.
+- The log is flushed to the operating system but not fsynced, so a power cut could lose the last few batches.
 
 ## Files
 
