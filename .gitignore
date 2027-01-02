@@ -2,3 +2,4 @@ venv/
 __pycache__/
 broker.log
 broker*.log
+bench_*.log
